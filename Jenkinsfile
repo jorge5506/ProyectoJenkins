@@ -1,24 +1,23 @@
 pipeline {
  agent any
  options {
-// Conserva solo las últimas 10 ejecuciones
-buildDiscarder(logRotator(numToKeepStr: '10'))
-// Cancela la ejecución si supera los 15 minutos
-timeout(time: 15, unit: 'MINUTES')
-// Muestra la hora en cada línea del log
-timestamps()
+ // Conserva solo las últimas 10 ejecuciones
+ buildDiscarder(logRotator(numToKeepStr: '10'))
+ // Cancela la ejecución si supera los 15 minutos
+ timeout(time: 15, unit: 'MINUTES')
+ // Muestra la hora en cada línea del log
+ timestamps()
  }
-stages {
-stage('1. Verificar Entorno') {
-steps {
-echo 'Comprobando Java y Maven en el contenedor...'
+ stages {
+ stage('1. Verificar Entorno') {
+ steps {
+ echo 'Comprobando Java y Maven en el contenedor...'
 sh '''
-java -version
+ java -version
 mvn --version
  '''
  }
  }
-
  stage('2. Compilar') {
  steps {
  echo 'Compilando el proyecto...'
@@ -32,8 +31,7 @@ sh 'mvn test -B'
  }
  post {
  always {
- // Registra los resultados de JUnit en el panel de
-Jenkins
+ // Registra los resultados de JUnit en el panel de Jenkins
  junit allowEmptyResults: true, testResults:
 '**/target/surefire-reports/*.xml'
  }
@@ -46,8 +44,7 @@ Jenkins
  }
  post {
  success {
- // Guarda el .jar generado en Jenkins para poder
-descargarlo
+ // Guarda el .jar generado en Jenkins para poder descargarlo
  archiveArtifacts artifacts: 'target/*.jar', fingerprint:
 true, allowEmptyArchive: true
  }
